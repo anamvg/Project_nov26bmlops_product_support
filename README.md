@@ -76,15 +76,18 @@ The initial architecture follows a **controlled Workflow** using deterministic d
 > **Optional LLM:** The MVP works without any external API. An LLM is optional and only used for draft response generation. If no LLM is configured, the system falls back to deterministic retrieval only
 
 ```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 450
+---
 flowchart TD
-    classDef wideBox width:440px,text-align:center;
-
-    A["Ticket Input"]:::wideBox --> B["<b>Input Validation</b><br/><i>title/description present, client_id exists, version valid, ticket version vs. registered version</i>"]:::wideBox
-    B --> C["<b>Customer Context Retrieval</b><br/><i>registered version, SLA tier from clients.csv</i>"]:::wideBox
-    C --> D["<b>Known-Issue Matching</b><br/><i>deterministic filter by version/component + symptom similarity</i>"]:::wideBox
-    D --> E["<b>Documentation Retrieval</b><br/><i>relevant passages from Markdown docs</i>"]:::wideBox
-    E --> F["<b>Recommendation Generation</b><br/><i>structured JSON output; optional LLM-assisted draft</i>"]:::wideBox
-    F --> G["Human Review"]:::wideBox
+    A["Ticket Input"] --> B["Input Validation<br/><i>title/description present, client_id exists, version valid, ticket version vs. registered version</i>"]
+    B --> C["Customer Context Retrieval<br/><i>registered version, SLA tier from clients.csv</i>"]
+    C --> D["Known-Issue Matching<br/><i>deterministic filter by version/component + symptom similarity</i>"]
+    D --> E["Documentation Retrieval<br/><i>relevant passages from Markdown docs</i>"]
+    E --> F["Recommendation Generation<br/><i>structured JSON output; optional LLM-assisted draft</i>"]
+    F --> G["Human Review"]
 ```
 
 **Cross-cutting concern: Refusal & Escalation Check**
