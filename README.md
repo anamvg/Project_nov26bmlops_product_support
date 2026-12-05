@@ -217,7 +217,7 @@ The baseline will measure the current manual research effort for representative 
 - [`uv`](https://docs.astral.sh/uv/) package manager
 
 
-### Installation
+### *Installation*
 ### Clone the repository
 git clone https://github.com/anamvg/Project_nov26bmlops_product_support.git
 cd Project_nov26bmlops_product_support
@@ -238,6 +238,7 @@ cp .env.example .env
 *(To be implemented. The entry point will accept a ticket input and produce a structured recommendation.)*
 Example (planned):
 uv run python src/main.py --ticket-id TK-001
+
 
 
 ## Project Structure
