@@ -79,34 +79,34 @@ Ticket Input
 │
 ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ Input Validation                                            │
-│ (title/description present, client_id exists, version       │
-│ valid, ticket version vs. registered version)               │
+│ Input Validation │
+│ (title/description present, client_id exists, version │
+│ valid, ticket version vs. registered version) │
 └─────────────────────────────────────────────────────────────┘
 │
 ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ Customer Context Retrieval                                  │
-│ (registered version, SLA tier from clients.csv)             │
+│ Customer Context Retrieval │
+│ (registered version, SLA tier from clients.csv) │
 └─────────────────────────────────────────────────────────────┘
 │
 ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ Known-Issue Matching                                        │
-│ (deterministic filter by version/component + symptom        │
-│ similarity)                                                 │
+│ Known-Issue Matching │
+│ (deterministic filter by version/component + symptom │
+│ similarity) │
 └─────────────────────────────────────────────────────────────┘
 │
 ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ Documentation Retrieval                                     │
-│ (relevant passages from markdown documents)                 │
+│ Documentation Retrieval │
+│ (relevant passages from Markdown docs) │
 └─────────────────────────────────────────────────────────────┘
 │
 ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ Recommendation Generation                                   │
-│ (structured JSON output; optional LLM-assisted draft)       │
+│ Recommendation Generation │
+│ (structured JSON output; optional LLM-assisted draft) │
 └─────────────────────────────────────────────────────────────┘
 │
 ▼
