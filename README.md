@@ -85,7 +85,7 @@ flowchart TD
     D --> E["<b>Documentation Retrieval</b><br/><i>relevant passages from Markdown docs</i>"]:::wideBox
     E --> F["<b>Recommendation Generation</b><br/><i>structured JSON output; optional LLM-assisted draft</i>"]:::wideBox
     F --> G["Human Review"]:::wideBox
-``
+```
 
 **Cross-cutting concern: Refusal & Escalation Check**
 
