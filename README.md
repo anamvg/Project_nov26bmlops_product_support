@@ -218,18 +218,17 @@ The baseline will measure the current manual research effort for representative 
 
 
 ### Installation
-
-# Clone the repository
+### Clone the repository
 git clone https://github.com/anamvg/Project_nov26bmlops_product_support.git
 cd Project_nov26bmlops_product_support
 
-# Install dependencies
+### Install dependencies
 uv sync
 
-# Activate the virtual environment (VSCode: select .venv/bin/python as interpreter)
+### Activate the virtual environment (VSCode: select .venv/bin/python as interpreter)
 source .venv/bin/activate
 
-# Environment Variables
+### Environment Variables
 Copy .env.example to .env and fill in the required values:
 cp .env.example .env
 *Never commit .env*
@@ -290,11 +289,12 @@ Project_nov26bmlops_product_support/
 ├── pyproject.toml
 ├── README.md
 └── uv.lock
+```
 
 reports/figures/ contains generated plots from the data exploration phase. Individual files are not listed here.
 
-### Team
+## Team
 This project is developed collaboratively by two team members. Both are learning the required tools and methods together and share responsibility for all aspects of the project.
 
-### License
+## License
 *(To be determined)*
