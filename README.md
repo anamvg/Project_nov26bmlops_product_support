@@ -83,7 +83,7 @@ flowchart TD
     D --> E["Documentation Retrieval<br/><i>relevant passages from Markdown docs</i>"]
     E --> F["Recommendation Generation<br/><i>structured JSON output;<br/>optional LLM-assisted draft</i>"]
     F --> G["Human Review"]
-
+```
 
 **Cross-cutting concern: Refusal & Escalation Check**
 
