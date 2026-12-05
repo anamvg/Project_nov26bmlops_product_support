@@ -75,42 +75,14 @@ The initial architecture follows a **controlled Workflow** using deterministic d
 
 > **Optional LLM:** The MVP works without any external API. An LLM is optional and only used for draft response generation. If no LLM is configured, the system falls back to deterministic retrieval only
 
-Ticket Input
-│
-▼
-┌─────────────────────────────────────────────────────────────┐
-│ Input Validation │
-│ (title/description present, client_id exists, version │
-│ valid, ticket version vs. registered version) │
-└─────────────────────────────────────────────────────────────┘
-│
-▼
-┌─────────────────────────────────────────────────────────────┐
-│ Customer Context Retrieval │
-│ (registered version, SLA tier from clients.csv) │
-└─────────────────────────────────────────────────────────────┘
-│
-▼
-┌─────────────────────────────────────────────────────────────┐
-│ Known-Issue Matching │
-│ (deterministic filter by version/component + symptom │
-│ similarity) │
-└─────────────────────────────────────────────────────────────┘
-│
-▼
-┌─────────────────────────────────────────────────────────────┐
-│ Documentation Retrieval │
-│ (relevant passages from Markdown docs) │
-└─────────────────────────────────────────────────────────────┘
-│
-▼
-┌─────────────────────────────────────────────────────────────┐
-│ Recommendation Generation │
-│ (structured JSON output; optional LLM-assisted draft) │
-└─────────────────────────────────────────────────────────────┘
-│
-▼
-Human Review
+```mermaid
+flowchart TD
+    A["Ticket Input"] --> B["Input Validation<br/><i>title/description present, client_id exists,<br/>version valid, ticket version vs. registered version</i>"]
+    B --> C["Customer Context Retrieval<br/><i>registered version, SLA tier from clients.csv</i>"]
+    C --> D["Known-Issue Matching<br/><i>deterministic filter by version/component<br/>+ symptom similarity</i>"]
+    D --> E["Documentation Retrieval<br/><i>relevant passages from Markdown docs</i>"]
+    E --> F["Recommendation Generation<br/><i>structured JSON output;<br/>optional LLM-assisted draft</i>"]
+    F --> G["Human Review"]
 
 
 **Cross-cutting concern: Refusal & Escalation Check**
