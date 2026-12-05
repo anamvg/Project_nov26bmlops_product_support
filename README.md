@@ -77,13 +77,15 @@ The initial architecture follows a **controlled Workflow** using deterministic d
 
 ```mermaid
 flowchart TD
-    A["Ticket Input"] --> B["Input Validation<br/><i>title/description present, client_id exists,<br/>version valid, ticket version vs. registered version</i>"]
-    B --> C["Customer Context Retrieval<br/><i>registered version, SLA tier from clients.csv</i>"]
-    C --> D["Known-Issue Matching<br/><i>deterministic filter by version/component<br/>+ symptom similarity</i>"]
-    D --> E["Documentation Retrieval<br/><i>relevant passages from Markdown docs</i>"]
-    E --> F["Recommendation Generation<br/><i>structured JSON output;<br/>optional LLM-assisted draft</i>"]
-    F --> G["Human Review"]
-```
+    classDef wideBox width:440px,text-align:center;
+
+    A["Ticket Input"]:::wideBox --> B["<b>Input Validation</b><br/><i>title/description present, client_id exists, version valid, ticket version vs. registered version</i>"]:::wideBox
+    B --> C["<b>Customer Context Retrieval</b><br/><i>registered version, SLA tier from clients.csv</i>"]:::wideBox
+    C --> D["<b>Known-Issue Matching</b><br/><i>deterministic filter by version/component + symptom similarity</i>"]:::wideBox
+    D --> E["<b>Documentation Retrieval</b><br/><i>relevant passages from Markdown docs</i>"]:::wideBox
+    E --> F["<b>Recommendation Generation</b><br/><i>structured JSON output; optional LLM-assisted draft</i>"]:::wideBox
+    F --> G["Human Review"]:::wideBox
+``
 
 **Cross-cutting concern: Refusal & Escalation Check**
 
