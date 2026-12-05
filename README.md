@@ -238,6 +238,7 @@ uv run python src/main.py --ticket-id TK-001
 
 ## Project Structure
 
+```text
 Project_nov26bmlops_product_support/
 ├── data/
 │   ├── evaluation_sets/
@@ -261,7 +262,7 @@ Project_nov26bmlops_product_support/
 │   ├── refusal_escalation_rules.md
 │   └── test_cases.md
 ├── reports/
-│   ├── figures/          # generated plots from data exploration (*.png)
+│   ├── figures/                  # generated plots from data exploration (.png)
 │   └── EDA.md
 ├── src/
 │   ├── data/
@@ -274,7 +275,7 @@ Project_nov26bmlops_product_support/
 │   ├── explore_*.py
 │   ├── investigate_ticket.py
 │   └── test_data_*.py
-├── tests
+├── tests/
 │   ├── __init__.py
 │   └── test_mvp.py
 ├── .env.example
