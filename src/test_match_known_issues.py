@@ -1,6 +1,5 @@
-from data.prepare_ticket import prepare_ticket
 from data.match_known_issues import find_matching_issues
-
+from data.prepare_ticket import prepare_ticket
 
 # Prepare the ticket.
 prepared = prepare_ticket("TK-004")

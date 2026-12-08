@@ -1,6 +1,5 @@
-from rag.load_documents import load_documents
 from rag.chunk_documents import chunk_document
-
+from rag.load_documents import load_documents
 
 # Load all source documents.
 documents = load_documents()

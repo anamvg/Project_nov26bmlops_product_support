@@ -1,8 +1,8 @@
 
 from pathlib import Path
 
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
 
 # Define paths
 data_path = Path("data/tabular_data/product_versions.csv")

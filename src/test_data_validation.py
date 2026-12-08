@@ -1,12 +1,11 @@
 
 from data.load_data import load_all_datasets
-
 from data.validate_data import (
-    validate_required_columns,
-    validate_unique_identifiers,
-    validate_references,
     detect_version_mismatches,
+    validate_references,
+    validate_required_columns,
     validate_required_values,
+    validate_unique_identifiers,
 )
 
 datasets = load_all_datasets()
@@ -40,5 +39,5 @@ if mismatches.empty:
 else:
     print(mismatches.to_string(index=False))
 
-validate_required_values,
+#validate_required_values,
 

@@ -1,6 +1,6 @@
 
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
 
 # 1. Load the known issues dataset
 issues = pd.read_csv("data/tabular_data/known_issues.csv")
