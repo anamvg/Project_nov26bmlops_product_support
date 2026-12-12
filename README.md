@@ -209,50 +209,67 @@ The MVP is evaluated using the following dimensions:
 
 ## Getting Started
 
-### Running with Docker
+### Option 1: Running with Docker
 
 Build the production image and run a ticket investigation:
 
+```bash
 docker compose build nexus-assistant
 docker compose run --rm nexus-assistant TK-001
+```
 
+Run the test suite inside the test container:
 
-Run the tests in the test container:
-
+```bash
 docker compose build nexus-test
 docker compose run --rm nexus-test
+```
 
+### Option 2: Local Installation
 
-## Alternatively: local installation
-### Prerequisites
+#### Prerequisites
 
-- Python ≥ 3.12
-- [`uv`](https://docs.astral.sh/uv/) package manager
+* Python ≥ 3.12
+* [`uv`](https://docs.astral.sh/uv/) package manager
 
+#### Installation
 
-### *Installation*
-### Clone the repository
-git clone https://github.com/anamvg/Project_nov26bmlops_product_support.git
-cd Project_nov26bmlops_product_support
+1. **Clone the repository**
+   ```bash
+   git clone [https://github.com/anamvg/Project_nov26bmlops_product_support.git](https://github.com/anamvg/Project_nov26bmlops_product_support.git)
+   cd Project_nov26bmlops_product_support
+   ```
 
-### Install dependencies
-uv sync
+2. **Install dependencies**
+   ```bash
+   uv sync
+   ```
 
-### Activate the virtual environment (VSCode: select .venv/bin/python as interpreter)
-source .venv/bin/activate
+3. **Activate the virtual environment** (in VS Code, select `.venv/bin/python` as interpreter)
+   ```bash
+   source .venv/bin/activate
+   ```
 
-### Environment Variables
-Copy .env.example to .env and fill in the required values:
+#### Environment Variables
+
+Copy `.env.example` to `.env` and fill in the required values:
+
+```bash
 cp .env.example .env
-*Never commit .env*
+```
 
+> [!IMPORTANT]
+> Never commit `.env` to version control.
 
-## Running the MVP
-*(To be implemented. The entry point will accept a ticket input and produce a structured recommendation.)*
-Example (planned):
+#### Running the MVP
+
+> *To be implemented — the entry point will accept a ticket input and produce a structured recommendation.*
+
+Planned usage:
+
+```bash
 uv run python src/main.py --ticket-id TK-001
-
-
+```
 
 ## Project Structure
 
