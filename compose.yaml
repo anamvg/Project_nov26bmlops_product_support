@@ -1,0 +1,9 @@
+services:
+  nexus-assistant:
+    build: .
+    image: nexus-assistant:latest
+    volumes:
+      - ./data:/app/data:ro
+    # Override the entrypoint to run a specific ticket:
+    # docker compose run --rm nexus-assistant TK-001
+    
