@@ -211,13 +211,16 @@ The MVP is evaluated using the following dimensions:
 
 ### Running with Docker
 
-Build the image and run a ticket investigation:
+Build the production image and run a ticket investigation:
 
-docker compose build
+docker compose build nexus-assistant
 docker compose run --rm nexus-assistant TK-001
 
-Or run the tests inside the container:
-docker compose run --rm nexus-assistant uv run pytest -v
+
+Run the tests in the test container:
+
+docker compose build nexus-test
+docker compose run --rm nexus-test
 
 
 ## Alternatively: local installation
