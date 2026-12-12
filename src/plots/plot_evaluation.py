@@ -1,9 +1,8 @@
 
 from pathlib import Path
 
-import pandas as pd
 import matplotlib.pyplot as plt
-
+import pandas as pd
 
 # Define project paths
 DATA_PATH = Path("data/evaluation_sets/eval_tickets.csv")

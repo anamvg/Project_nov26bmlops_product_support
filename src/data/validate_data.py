@@ -1,7 +1,6 @@
 
 import pandas as pd
 
-
 REQUIRED_COLUMNS = {
     "tickets": [
         "ticket_id",

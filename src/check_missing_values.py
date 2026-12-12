@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pandas as pd
 
-
 # 1. Define the directory containing our datasets
 data_directory = Path("data")
 

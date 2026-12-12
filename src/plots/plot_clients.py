@@ -1,6 +1,6 @@
 
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
 
 # 1. Load the clients dataset
 clients = pd.read_csv("data/tabular_data/clients.csv")
