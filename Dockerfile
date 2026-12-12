@@ -17,4 +17,4 @@ RUN uv sync --locked --no-dev
 COPY . .
 
 # Set the entrypoint to the investigate_ticket script
-ENTRYPOINT ["uv", "run", "python", "src/investigate_ticket.py"]
+CMD ["uv", "run", "python", "src/investigate_ticket.py"]
