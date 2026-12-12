@@ -216,6 +216,9 @@ Build the image and run a ticket investigation:
 docker compose build
 docker compose run --rm nexus-assistant TK-001
 
+Or run the tests inside the container:
+docker compose run --rm nexus-assistant uv run pytest -v
+
 
 ## Alternatively: local installation
 ### Prerequisites
