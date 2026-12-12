@@ -4,6 +4,14 @@ services:
     image: nexus-assistant:latest
     volumes:
       - ./data:/app/data:ro
-    # Override the entrypoint to run a specific ticket:
-    # docker compose run --rm nexus-assistant TK-001
+
+  nexus-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nexus-assistant:test
+    volumes:
+      - ./data:/app/data:ro
+    entrypoint: []
+    command: ["uv", "run", "pytest", "-v"]
     
