@@ -203,14 +203,21 @@ The MVP is evaluated using the following dimensions:
 
 **Status: To be determined.**
 
-The baseline will measure the current manual research effort for representative tickets.
-
 > This section is a placeholder and will be updated once the baseline measurement is completed.
 
 ---
 
 ## Getting Started
 
+### Running with Docker
+
+Build the image and run a ticket investigation:
+
+docker compose build
+docker compose run --rm nexus-assistant TK-001
+
+
+## Alternatively: local installation
 ### Prerequisites
 
 - Python ≥ 3.12
