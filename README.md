@@ -75,43 +75,20 @@ The initial architecture follows a **controlled Workflow** using deterministic d
 
 > **Optional LLM:** The MVP works without any external API. An LLM is optional and only used for draft response generation. If no LLM is configured, the system falls back to deterministic retrieval only
 
-Ticket Input
-│
-▼
-┌─────────────────────────────────────────────────────────────┐
-│ Input Validation                                            │
-│ (title/description present, client_id exists, version       │
-│ valid, ticket version vs. registered version)               │
-└─────────────────────────────────────────────────────────────┘
-│
-▼
-┌─────────────────────────────────────────────────────────────┐
-│ Customer Context Retrieval                                  │
-│ (registered version, SLA tier from clients.csv)             │
-└─────────────────────────────────────────────────────────────┘
-│
-▼
-┌─────────────────────────────────────────────────────────────┐
-│ Known-Issue Matching                                        │
-│ (deterministic filter by version/component + symptom        │
-│ similarity)                                                 │
-└─────────────────────────────────────────────────────────────┘
-│
-▼
-┌─────────────────────────────────────────────────────────────┐
-│ Documentation Retrieval                                     │
-│ (relevant passages from markdown documents)                 │
-└─────────────────────────────────────────────────────────────┘
-│
-▼
-┌─────────────────────────────────────────────────────────────┐
-│ Recommendation Generation                                   │
-│ (structured JSON output; optional LLM-assisted draft)       │
-└─────────────────────────────────────────────────────────────┘
-│
-▼
-Human Review
-
+```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 450
+---
+flowchart TD
+    A["Ticket Input"] --> B["Input Validation<br/><i>title/description present, client_id exists, version valid, ticket version vs. registered version</i>"]
+    B --> C["Customer Context Retrieval<br/><i>registered version, SLA tier from clients.csv</i>"]
+    C --> D["Known-Issue Matching<br/><i>deterministic filter by version/component + symptom similarity</i>"]
+    D --> E["Documentation Retrieval<br/><i>relevant passages from Markdown docs</i>"]
+    E --> F["Recommendation Generation<br/><i>structured JSON output; optional LLM-assisted draft</i>"]
+    F --> G["Human Review"]
+```
 
 **Cross-cutting concern: Refusal & Escalation Check**
 
@@ -226,46 +203,77 @@ The MVP is evaluated using the following dimensions:
 
 **Status: To be determined.**
 
-The baseline will measure the current manual research effort for representative tickets.
-
 > This section is a placeholder and will be updated once the baseline measurement is completed.
 
 ---
 
 ## Getting Started
 
-### Prerequisites
+### Option 1: Running with Docker
 
-- Python ≥ 3.12
-- [`uv`](https://docs.astral.sh/uv/) package manager
+Build the production image and run a ticket investigation:
 
+```bash
+docker compose build nexus-assistant
+docker compose run --rm nexus-assistant TK-001
+```
 
-### Installation
+Run the test suite inside the test container:
 
-# Clone the repository
-git clone https://github.com/anamvg/Project_nov26bmlops_product_support.git
-cd Project_nov26bmlops_product_support
+```bash
+docker compose build nexus-test
+docker compose run --rm nexus-test
+```
 
-# Install dependencies
-uv sync
+### Option 2: Local Installation
 
-# Activate the virtual environment (VSCode: select .venv/bin/python as interpreter)
-source .venv/bin/activate
+#### Prerequisites
 
-# Environment Variables
-Copy .env.example to .env and fill in the required values:
+* Python ≥ 3.12
+* [`uv`](https://docs.astral.sh/uv/) package manager
+
+#### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone [https://github.com/anamvg/Project_nov26bmlops_product_support.git](https://github.com/anamvg/Project_nov26bmlops_product_support.git)
+   cd Project_nov26bmlops_product_support
+   ```
+
+2. **Install dependencies**
+   ```bash
+   uv sync
+   ```
+
+3. **Activate the virtual environment** (in VS Code, select `.venv/bin/python` as interpreter)
+   ```bash
+   source .venv/bin/activate
+   ```
+
+#### Environment Variables
+
+Copy `.env.example` to `.env` and fill in the required values:
+
+```bash
 cp .env.example .env
-*Never commit .env*
+```
 
+> [!IMPORTANT]
+> Never commit `.env` to version control.
 
-## Running the MVP
-*(To be implemented. The entry point will accept a ticket input and produce a structured recommendation.)*
-Example (planned):
+#### Running the MVP
+
+> *To be implemented — the entry point will accept a ticket input and produce a structured recommendation.*
+
+Planned usage:
+
+```bash
 uv run python src/main.py --ticket-id TK-001
-
+```
 
 ## Project Structure
 
+```text
 Project_nov26bmlops_product_support/
 ├── data/
 │   ├── evaluation_sets/
@@ -289,7 +297,7 @@ Project_nov26bmlops_product_support/
 │   ├── refusal_escalation_rules.md
 │   └── test_cases.md
 ├── reports/
-│   ├── figures/          # generated plots from data exploration (*.png)
+│   ├── figures/                  # generated plots from data exploration (.png)
 │   └── EDA.md
 ├── src/
 │   ├── data/
@@ -302,7 +310,7 @@ Project_nov26bmlops_product_support/
 │   ├── explore_*.py
 │   ├── investigate_ticket.py
 │   └── test_data_*.py
-├── tests
+├── tests/
 │   ├── __init__.py
 │   └── test_mvp.py
 ├── .env.example
@@ -312,11 +320,12 @@ Project_nov26bmlops_product_support/
 ├── pyproject.toml
 ├── README.md
 └── uv.lock
+```
 
 reports/figures/ contains generated plots from the data exploration phase. Individual files are not listed here.
 
-### Team
+## Team
 This project is developed collaboratively by two team members. Both are learning the required tools and methods together and share responsibility for all aspects of the project.
 
-### License
+## License
 *(To be determined)*
