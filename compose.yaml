@@ -15,3 +15,15 @@ services:
     entrypoint: []
     command: ["uv", "run", "pytest", "-v"]
     
+  nexus-api:
+    build: .
+    image: nexus-assistant:latest
+    volumes:
+      - ./data:/app/data:ro
+    ports:
+      - "8000:8000"
+    environment:
+      - API_KEY=dev-secret-key
+    command: ["uv", "run", "uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    entrypoint: []
+  
