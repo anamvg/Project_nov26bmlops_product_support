@@ -1,5 +1,5 @@
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
 
 # 1. Load the SLA dataset
 sla = pd.read_csv("data/tabular_data/sla_matrix.csv")
@@ -45,7 +45,8 @@ ax.tick_params(axis="x", rotation=0)
 # 6. Display labels only for defined SLA targets
 for container, severity in zip(
     ax.containers,
-    sla_pivot.columns
+    sla_pivot.columns,
+    strict=True
 ):
     labels = [
         f"{value:.1f}" if pd.notna(value) else ""
@@ -103,7 +104,8 @@ ax.tick_params(axis="x", rotation=0)
 # 12. Display labels only for defined SLA targets
 for container, severity in zip(
     ax.containers,
-    resolution_pivot.columns
+    resolution_pivot.columns,
+    strict=True
 ):
     labels = [
         f"{value:.1f}" if pd.notna(value) else ""
@@ -153,7 +155,8 @@ ax.tick_params(axis="x", rotation=0)
 # 18. Display labels, excluding missing values
 for container, severity in zip(
     ax.containers,
-    escalation_pivot.columns
+    escalation_pivot.columns,
+    strict=True
 ):
     labels = [
         f"{value:.1f}" if pd.notna(value) else ""

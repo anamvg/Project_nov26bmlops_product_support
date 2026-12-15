@@ -1,6 +1,6 @@
 
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
 
 # 1. Load the datasets
 tickets = pd.read_csv("data/tabular_data/tickets.csv")
