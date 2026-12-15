@@ -1,0 +1,7 @@
+{
+    "total_cases": 8,
+    "exact_outcome_accuracy": 0.75,
+    "positive_case_top1_accuracy": 1.0,
+    "recall_at_3": 1.0,
+    "correct_abstention_rate": 0.0
+}
