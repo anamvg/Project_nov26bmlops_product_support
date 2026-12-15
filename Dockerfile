@@ -7,6 +7,10 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 # Set working directory
 WORKDIR /app
 
+# Set environment variables for uv
+ENV UV_PROJECT_ENVIRONMENT=/app/.venv
+ENV PATH="/app/.venv/bin:$PATH"
+
 # Copy dependency files first (for better layer caching)
 COPY pyproject.toml uv.lock ./
 
