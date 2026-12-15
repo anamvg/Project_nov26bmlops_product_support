@@ -212,6 +212,7 @@ The MVP is evaluated using the following dimensions:
 ### Option 1: Running with Docker
 
 Build the production image and run a ticket investigation:
+Build the production image and run a ticket investigation:
 
 ```bash
 docker compose build nexus-assistant

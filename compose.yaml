@@ -1,0 +1,17 @@
+services:
+  nexus-assistant:
+    build: .
+    image: nexus-assistant:latest
+    volumes:
+      - ./data:/app/data:ro
+
+  nexus-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nexus-assistant:test
+    volumes:
+      - ./data:/app/data:ro
+    entrypoint: []
+    command: ["uv", "run", "pytest", "-v"]
+    
