@@ -229,14 +229,14 @@ docker compose run --rm nexus-test
 
 #### Prerequisites
 
-* Python ≥ 3.12
-* [`uv`](https://docs.astral.sh/uv/) package manager
+- Python ≥ 3.12
+- [`uv`](https://docs.astral.sh/uv/) package manager
 
 #### Installation
 
 1. **Clone the repository**
    ```bash
-   git clone [https://github.com/anamvg/Project_nov26bmlops_product_support.git](https://github.com/anamvg/Project_nov26bmlops_product_support.git)
+   git clone https://github.com/anamvg/Project_nov26bmlops_product_support.git
    cd Project_nov26bmlops_product_support
    ```
 
@@ -269,6 +269,25 @@ Planned usage:
 
 ```bash
 uv run python src/main.py --ticket-id TK-001
+```
+
+#### Running the API
+
+Start the local FastAPI server with auto-reload:
+
+```bash
+uv run uvicorn src.api.main:app --reload
+```
+
+Once running, open [http://localhost:8000/docs](http://localhost:8000/docs) in your browser for the interactive Swagger UI.
+
+Example request:
+
+```bash
+curl -X POST http://localhost:8000/investigate \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: dev-secret-key" \
+  -d '{"ticket_id": "TK-001"}'
 ```
 
 ## Project Structure
