@@ -59,6 +59,14 @@ app = FastAPI(
 # Routes
 # -----------------------------------------------------------------------------
 
+@app.get("/")
+def root() -> dict:
+    return {
+        "message": "Nexus AI Support Assistant API",
+        "docs": "/docs",
+        "health": "/health",
+    }
+
 @app.get("/health")
 def health() -> dict:
     """Health check endpoint."""
