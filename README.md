@@ -211,6 +211,8 @@ The MVP is evaluated using the following dimensions:
 
 ### Option 1: Running with Docker
 
+#### Running the CLI & Tests
+
 Build the production image and run a ticket investigation:
 Build the production image and run a ticket investigation:
 
@@ -226,6 +228,25 @@ docker compose build nexus-test
 docker compose run --rm nexus-test
 ```
 
+#### Running the API
+
+Start the FastAPI service:
+
+```bash
+docker compose up nexus-api
+```
+
+Once running, open [http://localhost:8000/docs](http://localhost:8000/docs) in your browser for the interactive Swagger UI.
+
+Example request:
+
+```bash
+curl -X POST http://localhost:8000/investigate \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: dev-secret-key" \
+  -d '{"ticket_id": "TK-001"}'
+```
+
 ### Option 2: Local Installation
 
 #### Prerequisites
@@ -237,7 +258,7 @@ docker compose run --rm nexus-test
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/anamvg/Project_nov26bmlops_product_support.git
+   git clone [https://github.com/anamvg/Project_nov26bmlops_product_support.git](https://github.com/anamvg/Project_nov26bmlops_product_support.git)
    cd Project_nov26bmlops_product_support
    ```
 
