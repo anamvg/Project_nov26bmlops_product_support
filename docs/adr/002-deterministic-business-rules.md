@@ -63,12 +63,25 @@ We selected this approach because Python provides explicit conditions and predic
 - Deterministic rules cannot resolve every ambiguous natural-language situation.
 - Incorrect or incomplete source data can still produce incorrect results.
 
+
 ## Implementation Notes
 
-The keyword baseline in `src/data/keyword_baseline.py` already implements deterministic keyword matching and product-version compatibility checks.
+The keyword baseline in `src/data/keyword_baseline.py` implements deterministic keyword matching and product-version compatibility checks.
 
 The function `find_matching_issues()` stops version-dependent matching when a product-version mismatch is detected.
 
 The function `find_matching_issues_unfiltered()` is used for diagnostic evaluation and deliberately ignores version compatibility. It must not be used to produce version-dependent recommendations.
+
+The investigation workflow in `src/investigation/workflow.py` applies additional deterministic safety rules before presenting known-issue matches as actionable:
+
+1. A product-version mismatch requires human review and prevents version-dependent matches from being treated as valid.
+2. A ticket with `CRITICAL` severity or `security` category requires specialist review.
+3. For critical/security incidents, potential keyword matches are retained in `diagnostic_matches`, while actionable `matches` are cleared.
+4. The workflow explicitly records uncertainty when available evidence does not establish a safe resolution.
+5. Escalation to the Security Team or an appropriate technical specialist is added as the first next step.
+
+These rules take precedence over keyword matching. A keyword match alone does not establish that a known issue is a safe or applicable resolution.
+
+The critical/security escalation behaviour is covered by an automated test in `tests/test_investigation_workflow.py`.
 
 Severity, escalation and SLA rules must be implemented and tested as part of the complete workflow.
