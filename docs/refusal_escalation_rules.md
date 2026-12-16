@@ -50,12 +50,19 @@ The objective is to prevent unsupported conclusions, incorrect technical recomme
 
 ### 2.5 Critical or Sensitive Incidents
 
-**Condition:** The ticket involves a critical security incident or another sensitive situation requiring specialist intervention.
+**Condition:** A ticket has `CRITICAL` severity or belongs to the `security` category, indicating a potentially critical or security-related incident.
 
 **System behaviour:**
-- Flag the incident for immediate human review according to the applicable support procedures.
+- Require human specialist review before treating any potential known-issue match as actionable.
+- Do not present weak keyword-based matches as actionable candidates.
+- Preserve potential matches separately for diagnostic purposes.
+- Explicitly state when the available evidence does not establish a safe resolution.
+- Add escalation to the Security Team or an appropriate technical specialist as the first next step.
 - Do not provide an unverified workaround as a definitive solution.
 - Do not independently resolve or communicate the incident.
+
+**Implementation note:** The current investigation workflow applies deterministic checks using ticket severity and category. This is a safety escalation rule, not a calibrated confidence score.
+
 
 ### 2.6 Missing SLA Definition
 
