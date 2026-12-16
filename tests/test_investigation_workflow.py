@@ -46,3 +46,34 @@ def test_investigate_ticket_returns_technical_evidence():
 
     assert isinstance(result["technical_evidence"], list)
     assert len(result["technical_evidence"]) > 0
+
+
+def test_critical_security_incident_requires_specialist_review():
+    result = investigate_ticket("TK-014")
+
+    investigation = result["known_issue_investigation"]
+
+    assert result["human_review"]["required"] is True
+
+    assert (
+        "Critical or security-related incident requires specialist review."
+        in result["human_review"]["reasons"]
+    )
+
+    assert investigation["status"] == "specialist_review_required"
+
+    # Weak matches must not be presented as actionable candidates.
+    assert investigation["matches"] == []
+
+    # Preserve the original matches for diagnostics.
+    assert len(investigation["diagnostic_matches"]) > 0
+
+    assert any(
+        "safe resolution" in uncertainty
+        for uncertainty in result["uncertainties"]
+    )
+
+    assert any(
+        "Security Team" in step
+        for step in result["next_steps"]
+    )

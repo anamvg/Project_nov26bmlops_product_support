@@ -47,7 +47,26 @@ def investigate_ticket(ticket_id: str) -> dict:
     # 5. Determine human-review reasons.
 
     review_reasons = []
+    critical_security_incident = (
+    ticket["severity"].upper() == "CRITICAL"
+    or ticket["category"].lower() == "security"
+    )
 
+    if critical_security_incident:
+        known_issue_result["diagnostic_matches"] = (
+            known_issue_result.get("matches", [])
+        )
+        known_issue_result["matches"] = []
+        known_issue_result["status"] = "specialist_review_required"
+        known_issue_result["reason"] = (
+            "Potential matches are retained for diagnostics only. "
+            "Specialist review is required before treating them as actionable."
+        )
+
+    if critical_security_incident:
+        review_reasons.append(
+            "Critical or security-related incident requires specialist review."
+        )
     if version_check["mismatch_detected"]:
         review_reasons.append("Ticket and customer product versions do not match.")
         review_reasons.append(
@@ -64,7 +83,11 @@ def investigate_ticket(ticket_id: str) -> dict:
 
     # 6. Identify uncertainties.
     uncertainties = []
-
+    if critical_security_incident:
+        uncertainties.append(
+            "The available evidence does not establish a safe resolution "
+            "for this critical or security-related incident."
+        )
     if version_check["mismatch_detected"]:
         uncertainties.append(
             "Technical evidence applicability to the reported "
@@ -84,7 +107,11 @@ def investigate_ticket(ticket_id: str) -> dict:
 
     # 7. Determine next steps for the support agent.
     next_steps = []
-
+    if critical_security_incident:
+        next_steps.append(
+            "Escalate the incident to the Security Team or an appropriate "
+            "technical specialist before recommending a workaround."
+        )
     if version_check["mismatch_detected"]:
         next_steps.append(
             "Confirm the customer's installed product version "
