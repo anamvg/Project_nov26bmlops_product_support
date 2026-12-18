@@ -12,10 +12,10 @@ class TicketRequest(BaseModel):
 
 class Trace(BaseModel):
     model: str = "none"
-    prompt_version: str = "not_applicable"
+    prompt_version: str = "v0.1.0"
     latency_ms: int = Field(ge=0)
-    tokens: int | None = None
-    cost: float | None = None
+    tokens: int = 0
+    cost: float = 0.0
 
 
 class RequestInfo(BaseModel):
