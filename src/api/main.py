@@ -3,12 +3,12 @@ import logging
 import os
 import time
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException
 
-from api.schemas import TicketRequest, TicketResponse
+from api.schemas import TicketRequest, TicketResponse, Trace
 from data.load_data import load_all_datasets
 from investigation.workflow import investigate_ticket
 
@@ -49,65 +49,75 @@ def _validate_version(ticket_id: str) -> None:
         )
 
 
-def _build_trace(request_id, latency_ms: int) -> dict:
-    return {
+def _build_trace(request_id: UUID, latency_ms: int) -> Trace:
+    return Trace(
+        model="none",
+        prompt_version="v0.1.0",
+        latency_ms=latency_ms,
+        tokens=0,
+        cost=0.0,
+    )
+
+
+def _write_trace(request_id, trace: Trace) -> None:
+    """Write one trace line to traces.jsonl."""
+    record = {
         "request_id": str(request_id),
-        "model": "none",
-        "prompt_version": "v0.1.0",
-        "latency_ms": latency_ms,
-        "tokens": 0,
-        "cost": 0.0,
+        **trace.model_dump(),
     }
-
-
-def _write_trace(trace: dict) -> None:
     try:
         with TRACE_FILE.open("a", encoding="utf-8") as file:
-            file.write(json.dumps(trace) + "\n")
+            file.write(json.dumps(record) + "\n")
     except OSError:
-        logger.exception("Could not write trace for request %s", trace.get("request_id"))
+        logger.exception("Could not write trace for request %s", request_id)
 
 
-def _escalation_response(request_id, latency_ms: int, reason: str) -> TicketResponse:
+def _escalation_response(
+        request_id: UUID, 
+        latency_ms: int, 
+        reason: str
+) -> TicketResponse:
     """Structured escalation response when investigation fails."""
     trace = _build_trace(request_id, latency_ms)
-    _write_trace(trace)
-    return TicketResponse(
-        request_id=request_id,
-        trace=trace,
-        request={"ticket_id": ""},
-        ticket={
-            "ticket_id": "",
-            "title": "",
-            "description": "",
-            "severity": "",
-            "status": "",
-            "category": "",
-            "product_version": "",
-        },
-        customer={
-            "client_id": "",
-            "product_version": "",
-            "sla_tier": "",
-        },
-        version_check={
-            "mismatch_detected": False,
-            "ticket_version": "",
-            "client_version": "",
-        },
-        known_issue_investigation={
-            "status": "specialist_review_required",
-            "reason": reason,
-            "matches": [],
-            "diagnostic_matches": [],
-        },
-        technical_evidence=[],
-        uncertainties=[reason],
-        next_steps=["Escalate to human review."],
-        human_review={
-            "required": True,
-            "reasons": [reason],
-        },
+    _write_trace(request_id, trace)
+    return TicketResponse.model_validate(
+        {
+            "request_id": request_id,
+            "trace": trace.model_dump(),    # model.dump() for model_validate
+            "request": {"ticket_id": ""},
+            "ticket": {
+                "ticket_id": "",
+                "title": "",
+                "description": "",
+                "severity": "",
+                "status": "",
+                "category": "",
+                "product_version": "",
+            },
+            "customer": {
+                "client_id": "",
+                "product_version": "",
+                "sla_tier": "",
+            },
+            "version_check": {
+                "mismatch_detected": False,
+                "ticket_version": "",
+                "client_version": "",
+            },
+            "known_issue_investigation": {
+                "status": "specialist_review_required",
+                "reason": reason,
+                "matches": [],
+                "diagnostic_matches": [],
+            },
+            "technical_evidence": [],
+            "uncertainties": [reason],
+            "next_steps": ["Escalate to human review."],
+            "human_review": {
+                "required": True,
+                "reasons": [reason],
+            },
+        }
     )
 
 
@@ -160,7 +170,7 @@ def investigate(
         return _escalation_response(
             request_id=request_id,
             latency_ms=latency_ms,
-            reason= "Investigation failed: {exc}",
+            reason=f"Investigation failed: {exc}",
         )
 
     # Threshold with action: weak match -> escalate to human review
@@ -175,12 +185,13 @@ def investigate(
             )
             result["human_review"]["required"] = True
             result["human_review"]["reasons"].append(
-                f"Match confidence below threshold ({top_score} < {CONFIDENCE_THRESHOLD})."
-            )   
+                "Match confidence below threshold "
+                f"({top_score} < {CONFIDENCE_THRESHOLD})."
+            )
 
     latency_ms = int((time.perf_counter() - start_time) * 1000)
     trace = _build_trace(request_id, latency_ms)
-    _write_trace(trace)
+    _write_trace(request_id, trace)
 
     logger.info(
         "Investigation completed: request_id=%s ticket_id=%s latency_ms=%s",
