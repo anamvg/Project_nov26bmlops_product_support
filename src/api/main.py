@@ -9,12 +9,17 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException
 
 from api.schemas import TicketRequest, TicketResponse
+from data.load_data import load_all_datasets
 from investigation.workflow import investigate_ticket
 
 load_dotenv()
 
 API_KEY = os.getenv("API_KEY")
 TRACE_FILE = Path("traces.jsonl")
+
+# Confidence threshold: if the highest known-issue match score is below this,
+# we escalate to human review instead of presenting a weak match.
+CONFIDENCE_THRESHOLD = 3    # adjust if nessessary
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("nexus-assistant")
@@ -25,6 +30,94 @@ app = FastAPI(
     description="Human-reviewed investigation of Nexus Platform support tickets.",
 )
 
+
+def _validate_version(ticket_id: str) -> None:
+    """Raise 400 if the ticket's product_version is unknown."""
+    datasets = load_all_datasets()
+    tickets = datasets["tickets"]
+    versions = set(datasets["product_versions"]["version_name"])
+
+    row = tickets[tickets["ticket_id"] == ticket_id]
+    if row.empty:
+        return  # will be caught by investigate_ticket as 404
+
+    version = row.iloc[0]["product_version"]
+    if version not in versions:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown product version: {version}",
+        )
+
+
+def _build_trace(request_id, latency_ms: int) -> dict:
+    return {
+        "request_id": str(request_id),
+        "model": "none",
+        "prompt_version": "v0.1.0",
+        "latency_ms": latency_ms,
+        "tokens": 0,
+        "cost": 0.0,
+    }
+
+
+def _write_trace(trace: dict) -> None:
+    try:
+        with TRACE_FILE.open("a", encoding="utf-8") as file:
+            file.write(json.dumps(trace) + "\n")
+    except OSError:
+        logger.exception("Could not write trace for request %s", trace.get("request_id"))
+
+
+def _escalation_response(request_id, latency_ms: int, reason: str) -> TicketResponse:
+    """Structured escalation response when investigation fails."""
+    trace = _build_trace(request_id, latency_ms)
+    _write_trace(trace)
+    return TicketResponse(
+        request_id=request_id,
+        trace=trace,
+        request={"ticket_id": ""},
+        ticket={
+            "ticket_id": "",
+            "title": "",
+            "description": "",
+            "severity": "",
+            "status": "",
+            "category": "",
+            "product_version": "",
+        },
+        customer={
+            "client_id": "",
+            "product_version": "",
+            "sla_tier": "",
+        },
+        version_check={
+            "mismatch_detected": False,
+            "ticket_version": "",
+            "client_version": "",
+        },
+        known_issue_investigation={
+            "status": "specialist_review_required",
+            "reason": reason,
+            "matches": [],
+            "diagnostic_matches": [],
+        },
+        technical_evidence=[],
+        uncertainties=[reason],
+        next_steps=["Escalate to human review."],
+        human_review={
+            "required": True,
+            "reasons": [reason],
+        },
+    )
+
+
+@app.get("/")
+def root() -> dict:
+    return {
+        "message": "Nexus AI Support Assistant API",
+        "docs": "/docs",
+        "health": "/health",
+    }
 
 @app.get("/health")
 def health():
@@ -51,6 +144,9 @@ def investigate(
     request_id = uuid4()
     start_time = time.perf_counter()
 
+    # Input validation: unknown product version -> 400
+    _validate_version(request.ticket_id)
+
     try:
         result = investigate_ticket(request.ticket_id)
 
@@ -58,28 +154,33 @@ def investigate(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     except Exception as exc:
+        # Retrieval/LLM failure -> structured escalation, not a crash
         logger.exception("Investigation failed for request %s", request_id)
-        raise HTTPException(
-            status_code=500,
-            detail="Investigation failed. Please escalate to human review.",
-        ) from exc
+        latency_ms = int((time.perf_counter() - start_time) * 1000)
+        return _escalation_response(
+            request_id=request_id,
+            latency_ms=latency_ms,
+            reason= "Investigation failed: {exc}",
+        )
+
+    # Threshold with action: weak match -> escalate to human review
+    matches = result["known_issue_investigation"].get("matches", [])
+    if matches:
+        top_score = max(m["score"] for m in matches)
+        if top_score < CONFIDENCE_THRESHOLD:
+            result["known_issue_investigation"]["status"] = "specialist_review_required"
+            result["known_issue_investigation"]["reason"] = (
+                f"Highest match score {top_score} is below the confidence "
+                f"threshold {CONFIDENCE_THRESHOLD}."
+            )
+            result["human_review"]["required"] = True
+            result["human_review"]["reasons"].append(
+                f"Match confidence below threshold ({top_score} < {CONFIDENCE_THRESHOLD})."
+            )   
 
     latency_ms = int((time.perf_counter() - start_time) * 1000)
-
-    trace = {
-        "request_id": str(request_id),
-        "model": "none",
-        "prompt_version": "not_applicable",
-        "latency_ms": latency_ms,
-        "tokens": None,
-        "cost": None,
-    }
-
-    try:
-        with TRACE_FILE.open("a", encoding="utf-8") as file:
-            file.write(json.dumps(trace) + "\n")
-    except OSError:
-        logger.exception("Could not write trace for request %s", request_id)
+    trace = _build_trace(request_id, latency_ms)
+    _write_trace(trace)
 
     logger.info(
         "Investigation completed: request_id=%s ticket_id=%s latency_ms=%s",
