@@ -12,10 +12,10 @@ class TicketRequest(BaseModel):
 
 class Trace(BaseModel):
     model: str = "none"
-    prompt_version: str = "v0.1.0"
+    prompt_version: str = "v0.1.0"   # get real values when llm is integrated
     latency_ms: int = Field(ge=0)
-    tokens: int = 0
-    cost: float = 0.0
+    tokens: int = 0                  # get real values when llm is integrated
+    cost: float = 0.0                # get real values when llm is integrated
 
 
 class RequestInfo(BaseModel):
